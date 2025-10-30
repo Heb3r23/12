@@ -1279,13 +1279,14 @@ class BaseQueryBuilder:
         # Tags are never null, but promoted tags are columns and so can be null.
         # To handle both cases, use `ifNull` to convert to an empty string and
         # compare so we need to check for empty values.
+        # Contexts work similarly to tags and should be treated the same way.
         is_tag = isinstance(lhs, Column) and (
             lhs.subscriptable == "tags" or lhs.subscriptable == "sentry_tags"
         )
         is_context = isinstance(lhs, Column) and lhs.subscriptable == "contexts"
-        if is_tag:
-            subscriptable = lhs.subscriptable
-            if operator not in ["IN", "NOT IN"] and not isinstance(value, str):
+        if is_tag or is_context:
+            subscriptable = lhs.subscriptable if is_tag else None
+            if is_tag and operator not in ["IN", "NOT IN"] and not isinstance(value, str):
                 sentry_sdk.set_tag("query.lhs", lhs)
                 sentry_sdk.set_tag("query.rhs", value)
                 sentry_sdk.capture_message("Tag value was not a string", level="error")

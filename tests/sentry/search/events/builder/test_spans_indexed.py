@@ -314,6 +314,16 @@ def has_tag(key, column="tags"):
             Condition(Function("match", [Column("description"), "(?i).*b.*a.*r.*"]), Op.NEQ, 1),
             id=r"!message:*b*a*r*",
         ),
+        pytest.param(
+            "has:custom_tag",
+            Condition(tags("custom_tag"), Op.NEQ, ""),
+            id="has:custom_tag",
+        ),
+        pytest.param(
+            "!has:custom_tag",
+            Condition(tags("custom_tag"), Op.EQ, ""),
+            id="!has:custom_tag",
+        ),
     ],
 )
 @django_db_all
